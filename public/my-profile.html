@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | ShopZone</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/customer-nav.css">
+
+  <style>
+    .profile-container {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 25px;
+    }
+
+    .profile-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 8px 25px rgba(0,0,0,.06);
+    }
+
+    .profile-card h2 {
+      margin-top: 0;
+      color: #171717;
+    }
+
+    .profile-field {
+      margin: 18px 0;
+    }
+
+    .profile-field label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .profile-field input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+
+    .profile-save {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background: #171717;
+      color: #d6b36a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-message {
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    @media(max-width:600px) {
+      .profile-container {
+        margin: 20px auto;
+        padding: 15px;
+      }
+
+      .profile-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="main-header">
+    <div class="logo">
+      <h1>ShopZone</h1>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart 🛒</a>
+      <a href="wishlist.html">Wishlist ❤️</a>
+      <a href="my-orders.html">My Orders</a>
+    </nav>
+  </header>
+
+  <main class="profile-container">
+    <div class="profile-card">
+      <h2>My Profile</h2>
+      <p>Manage your personal account details.</p>
+
+      <form id="profileForm">
+        <div class="profile-field">
+          <label for="profileName">Full Name</label>
+          <input type="text" id="profileName" required>
+        </div>
+
+        <div class="profile-field">
+          <label for="profileEmail">Email Address</label>
+          <input type="email" id="profileEmail" required>
+        </div>
+
+        <button type="submit" class="profile-save">
+          Save Changes
+        </button>
+      </form>
+
+      <p id="profileMessage" class="profile-message"></p>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const message = document.getElementById("profileMessage");
+    const form = document.getElementById("profileForm");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    async function loadProfile() {
+      try {
+        const response = await fetch("/api/users/me", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load profile");
+        }
+
+        document.getElementById("profileName").value = result.name || "";
+        document.getElementById("profileEmail").value = result.email || "";
+
+        localStorage.setItem("user", JSON.stringify(result));
+      } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "red";
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.textContent = "Saving...";
+      message.style.color = "#555";
+
+      try {
+        const response = await fetch("/api/users/me", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: document.getElementById("profileName").value.trim(),
+            email: document.getElementById("profileEmail").value.trim()
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Profile update failed");
+        }
+
+        localStorage.setItem("user", JSON.stringify(result));
+
+        message.textContent = "Profile updated successfully!";
+        message.style.color = "green";
+      } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "red";
+      }
+    });
+
+    if (token) loadProfile();
+  </script>
+
+  <script src="js/customer-nav.js"></script>
+</body>
+</html>
