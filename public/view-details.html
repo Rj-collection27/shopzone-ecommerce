@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Details - ShopZone</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/customer-nav.css">
+
+  <style>
+    .details-container {
+      max-width: 650px;
+      margin: 50px auto;
+      padding: 25px;
+    }
+
+    .details-card {
+      background: #fff;
+      color: #222;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+    }
+
+    .details-card h2 {
+      margin: 0 0 25px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .detail-label {
+      font-weight: 600;
+    }
+
+    .detail-value {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .phone-form {
+      margin-top: 25px;
+    }
+
+    .phone-form label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .phone-form input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .phone-form button {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 5px;
+      background: #b18a35;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .phone-form button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .details-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .details-actions a {
+      display: inline-block;
+      padding: 10px 16px;
+      background: #b18a35;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    #detailsMessage {
+      margin: 15px 0;
+      color: #b00020;
+    }
+
+    #phoneMessage {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .details-container {
+        margin: 25px auto;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="details-container">
+    <div class="details-card">
+      <h2>My Account Details</h2>
+
+      <p id="detailsMessage">Loading your details...</p>
+
+      <div id="detailsContent" hidden>
+
+        <div class="detail-row">
+          <span class="detail-label">Full Name</span>
+          <span class="detail-value" id="detailName"></span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Mobile Number</span>
+          <span class="detail-value" id="detailPhone">Not added</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <span class="detail-value" id="detailEmail"></span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Password</span>
+          <span class="detail-value">•••••••• (Protected)</span>
+        </div>
+
+        <form class="phone-form" id="phoneForm">
+          <label for="phoneInput">Add / Update Mobile Number</label>
+
+          <input
+            type="tel"
+            id="phoneInput"
+            placeholder="Enter 10-digit mobile number"
+            maxlength="10"
+            minlength="10"
+            pattern="[0-9]{10}"
+            inputmode="numeric"
+            required
+          >
+
+          <button type="submit" id="savePhoneButton">
+            Save Mobile Number
+          </button>
+
+          <p id="phoneMessage"></p>
+        </form>
+
+        <div class="details-actions">
+          <a href="my-profile.html">Edit Profile</a>
+          <a href="my-addresses.html">Manage Addresses</a>
+          <a href="change-password.html">Change Password</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    const detailsMessage = document.getElementById("detailsMessage");
+    const phoneMessage = document.getElementById("phoneMessage");
+    const phoneInput = document.getElementById("phoneInput");
+    const savePhoneButton = document.getElementById("savePhoneButton");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    async function loadDetails() {
+      try {
+        const response = await fetch("/api/users/me", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          window.location.href = "login.html";
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to load details");
+        }
+
+        const user = data.user || data;
+
+        document.getElementById("detailName").textContent =
+          user.name || "Not added";
+
+        document.getElementById("detailEmail").textContent =
+          user.email || "Not added";
+
+        document.getElementById("detailPhone").textContent =
+          user.phone || "Not added";
+
+        phoneInput.value = user.phone || "";
+
+        document.getElementById("detailsContent").hidden = false;
+        detailsMessage.textContent = "";
+
+      } catch (error) {
+        detailsMessage.textContent =
+          error.message || "Something went wrong";
+      }
+    }
+
+    document.getElementById("phoneForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const phone = phoneInput.value.trim();
+
+      if (!/^[0-9]{10}$/.test(phone)) {
+        phoneMessage.textContent = "Please enter a valid 10-digit mobile number.";
+        phoneMessage.style.color = "#b00020";
+        return;
+      }
+
+      savePhoneButton.disabled = true;
+      savePhoneButton.textContent = "Saving...";
+      phoneMessage.textContent = "";
+
+      try {
+        const response = await fetch("/api/users/me/phone", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ phone })
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          window.location.href = "login.html";
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to save mobile number");
+        }
+
+        const user = data.user || {};
+
+        document.getElementById("detailPhone").textContent =
+          user.phone || phone;
+
+        phoneInput.value = user.phone || phone;
+
+        const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+        storedUser.phone = user.phone || phone;
+        localStorage.setItem("user", JSON.stringify(storedUser));
+
+        phoneMessage.textContent = "Mobile number saved successfully!";
+        phoneMessage.style.color = "green";
+
+      } catch (error) {
+        phoneMessage.textContent = error.message;
+        phoneMessage.style.color = "#b00020";
+      } finally {
+        savePhoneButton.disabled = false;
+        savePhoneButton.textContent = "Save Mobile Number";
+      }
+    });
+
+    if (token) {
+      loadDetails();
+    }
+  </script>
+
+  <script src="js/customer-nav.js"></script>
+</body>
+</html>

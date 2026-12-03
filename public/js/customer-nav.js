@@ -1,6 +1,13 @@
 
 (() => {
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  let user = null;
+
+  try {
+    user = JSON.parse(localStorage.getItem("user") || "null");
+  } catch (error) {
+    localStorage.removeItem("user");
+  }
+
   const token = localStorage.getItem("token");
 
   function createCustomerNavigation() {
@@ -29,6 +36,7 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "customer-profile-button";
+
     button.innerHTML = `
       <span class="customer-profile-avatar">👤</span>
       <span>My Account</span>
@@ -39,6 +47,7 @@
     dropdown.className = "customer-profile-dropdown";
 
     const links = [
+      ["View Details", "view-details.html"],
       ["My Profile", "my-profile.html"],
       ["My Orders", "my-orders.html"],
       ["My Addresses", "my-addresses.html"],
@@ -64,6 +73,7 @@
     });
 
     dropdown.appendChild(logout);
+
     wrapper.append(button, dropdown);
     nav.appendChild(wrapper);
 

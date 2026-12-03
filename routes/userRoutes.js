@@ -20,6 +20,7 @@ function customerOnly(req, res, next) {
       message: "Customer access only"
     });
   }
+
   next();
 }
 
@@ -29,6 +30,7 @@ function safeUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
+    phone: user.phone || "",
     role: user.role,
     addresses: user.addresses || []
   };
@@ -138,7 +140,9 @@ router.get("/me", protect, customerOnly, async (req, res) => {
       });
     }
 
-    res.json({ user: safeUser(user) });
+    res.json({
+      user: safeUser(user)
+    });
   } catch (error) {
     res.status(500).json({
       message: "Unable to fetch profile"
@@ -194,6 +198,43 @@ router.put("/me", protect, customerOnly, async (req, res) => {
   }
 });
 
+// Update customer mobile number
+router.put("/me/phone", protect, customerOnly, async (req, res) => {
+  try {
+    const { phone } = req.body;
+
+    if (
+      typeof phone !== "string" ||
+      !/^[0-9]{10}$/.test(phone.trim())
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid 10-digit mobile number"
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Customer not found"
+      });
+    }
+
+    user.phone = phone.trim();
+
+    await user.save();
+
+    res.json({
+      message: "Mobile number saved successfully",
+      user: safeUser(user)
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Unable to save mobile number"
+    });
+  }
+});
+
 // Change password
 router.put("/change-password", protect, customerOnly, async (req, res) => {
   try {
@@ -231,6 +272,7 @@ router.put("/change-password", protect, customerOnly, async (req, res) => {
     }
 
     user.password = await bcrypt.hash(newPassword, 10);
+
     await user.save();
 
     res.json({
@@ -254,7 +296,9 @@ router.get("/addresses", protect, customerOnly, async (req, res) => {
       });
     }
 
-    res.json({ addresses: user.addresses || [] });
+    res.json({
+      addresses: user.addresses || []
+    });
   } catch (error) {
     res.status(500).json({
       message: "Unable to fetch addresses"
@@ -527,7 +571,9 @@ router.delete("/addresses/:id", protect, customerOnly, async (req, res) => {
 
     const wasDefault = address.isDefault;
 
-    user.addresses.pull({ _id: req.params.id });
+    user.addresses.pull({
+      _id: req.params.id
+    });
 
     if (wasDefault && user.addresses.length > 0) {
       user.addresses[0].isDefault = true;
