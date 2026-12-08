@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopZone Checkout</title>
+    <title>AMEVIO Checkout</title>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/customer-nav.css">
@@ -37,7 +37,7 @@
 <body>
   <header class="main-header premium-header">
   <div class="logo">
-    <h1>ShopZone</h1>
+    <h1>AMEVIO</h1>
     <span>SHOP • DISCOVER • ENJOY</span>
   </div>
 
@@ -48,7 +48,7 @@
     <a href="login.html">Login</a>
   </nav>
 </header>
-  <h2>ShopZone Checkout</h2>
+  <h2>AMEVIO Checkout</h2>
 
  <div id="checkout-items"></div>
 <h3 id="checkout-total"></h3>
@@ -202,7 +202,7 @@ document.getElementById("checkout-form").addEventListener("submit", async event 
           key: paymentData.keyId,
           amount: paymentData.order.amount,
           currency: paymentData.order.currency,
-          name: "ShopZone",
+          name: "AMEVIO",
           description: "Order payment",
           order_id: paymentData.order.id,
 
