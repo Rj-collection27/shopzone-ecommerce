@@ -1,10 +1,21 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AMEVIO Checkout</title>
+
+  <title>Secure Checkout | AMEVIO</title>
+
+  <meta
+    name="description"
+    content="Complete your AMEVIO order securely. Review your checkout details and choose your preferred payment method."
+  >
+
+  <meta name="robots" content="noindex, follow">
+
+  <link rel="icon" type="image/png" href="/shopzone-logo.png">
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/customer-nav.css">
@@ -34,6 +45,7 @@
     }
   </style>
 </head>
+
 <body>
   <header class="main-header premium-header">
   <div class="logo">
@@ -202,7 +214,7 @@ document.getElementById("checkout-form").addEventListener("submit", async event 
           key: paymentData.keyId,
           amount: paymentData.order.amount,
           currency: paymentData.order.currency,
-          name: "AMEVIO",
+          name: "",
           description: "Order payment",
           order_id: paymentData.order.id,
 
