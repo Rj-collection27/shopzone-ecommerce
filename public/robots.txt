@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://shopzone-backend-k60i.onrender.com/sitemap.xml
